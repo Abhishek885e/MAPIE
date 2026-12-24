@@ -776,7 +776,30 @@ def test_spiegelhalter_p_value_calibrated() -> None:
     uniform = generator.uniform(size=len(y_score))
     y_true = (uniform <= y_score).astype(float)
     ks_stat = spiegelhalter_p_value(y_true, y_score)
-    np.testing.assert_allclose(ks_stat, 0.174832, atol=1e-6)
+    np.testing.assert_allclose(ks_stat, 0.349664, atol=1e-6)
+
+
+def test_spiegelhalter_p_value_under_confident() -> None:
+    """
+    Test that Spiegelhalter's two-sided p-value detects severely
+    under-confident scores (negative z-statistic).
+    """
+    generator = RandomState(42)
+    p_true = generator.choice([0.05, 0.95], size=400)
+    y_true = generator.binomial(1, p_true)
+    y_score = 0.5 + 0.3 * (p_true - 0.5)
+    assert spiegelhalter_statistic(y_true, y_score) < 0
+    assert spiegelhalter_p_value(y_true, y_score) < 0.01
+
+
+def test_spiegelhalter_p_value_negative_z_two_sided() -> None:
+    """
+    Test exact two-sided p-value calculation for a negative z-statistic.
+    """
+    y_true = np.array([1, 0, 1, 0, 1, 0])
+    y_score = np.array([0.8, 0.3, 0.5, 0.5, 0.7, 0.1])
+    assert spiegelhalter_statistic(y_true, y_score) < 0
+    np.testing.assert_allclose(spiegelhalter_p_value(y_true, y_score), 0.3029, atol=1e-4)
 
 
 def test_regression_mwi_score() -> None:
