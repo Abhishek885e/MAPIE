@@ -2,6 +2,8 @@
 
 ## 1.x.x (2027-xx-xx)
 
+- Compute a two-sided p-value using `scipy.stats.norm.sf(abs(z))` in
+  `spiegelhalter_p_value` so under-confident predictions are detected (#1059).
 - Count observations on prediction interval endpoints as covered when updating
   the adaptive confidence level in `TimeSeriesRegressor`.
 - Keep cross-validation groups aligned when removing zero-weight samples in
